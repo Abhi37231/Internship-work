@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Deliverable Review Tracker</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232563eb'%3E%3Cpath d='M12 2l7 4v6c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V6l7-4z'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">DeliverableTrack</div>
+          <div class="brand-subtitle">Client Review Portal</div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-section-label">Workspaces</div>
+      <nav class="sidebar-nav">
+        <button
+          type="button"
+          class="nav-item active"
+          data-view="developer"
+          id="nav-developer"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M16 18l6-6-6-6M8 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Developer Dashboard</span>
+        </button>
+
+        <button
+          type="button"
+          class="nav-item"
+          data-view="reviewer"
+          id="nav-reviewer"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Reviewer Dashboard</span>
+          <span id="sidebar-pending-pill" class="nav-badge">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-status-card">
+          <div class="status-card-row">
+            <span class="status-dot" id="api-status-dot"></span>
+            <span id="api-status-text">SQLite Connected</span>
+          </div>
+          <p class="status-card-note">
+            Submissions persist locally via Express REST API &amp; SQLite.
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Open navigation menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round" />
+            </svg>
+          </button>
+          <div>
+            <h1 id="page-title" class="page-title">Developer Dashboard</h1>
+            <p id="page-subtitle" class="page-subtitle">
+              Submit project deliverables with GitHub links and track client review status.
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="view-switcher" role="tablist" aria-label="Quick view switcher">
+            <button
+              type="button"
+              class="switcher-btn active"
+              data-view="developer"
+              role="tab"
+              aria-selected="true"
+            >
+              Developer
+            </button>
+            <button
+              type="button"
+              class="switcher-btn"
+              data-view="reviewer"
+              role="tab"
+              aria-selected="false"
+            >
+              Reviewer
+            </button>
+          </div>
+
+          <button id="refresh-btn" type="button" class="btn btn-secondary" title="Refresh submissions">
+            <svg id="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M23 4v6h-6M1 20v-6h6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- Global API Error Banner -->
+        <div id="global-error-banner" class="alert alert-error hidden" role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 8v4M12 16h.01" stroke-linecap="round" />
+          </svg>
+          <span id="global-error-text">Unable to load submissions.</span>
+          <button type="button" id="retry-load-btn" class="btn btn-sm btn-secondary">Retry</button>
+        </div>
+
+        <!-- Dashboard Statistics Cards -->
+        <section class="stats-grid" aria-label="Deliverable Statistics">
+          <article class="stat-card stat-total">
+            <div class="stat-header">
+              <span class="stat-label">Total Submissions</span>
+              <span class="stat-icon stat-icon-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                </svg>
+              </span>
+            </div>
+            <div id="stat-total" class="stat-value">0</div>
+            <div class="stat-meta">All tracked client deliverables</div>
+          </article>
+
+          <article class="stat-card stat-pending">
+            <div class="stat-header">
+              <span class="stat-label">Pending</span>
+              <span class="stat-icon stat-icon-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 6v6l4 2" stroke-linecap="round" />
+                </svg>
+              </span>
+            </div>
+            <div id="stat-pending" class="stat-value">0</div>
+            <div class="stat-meta">Awaiting reviewer action</div>
+          </article>
+
+          <article class="stat-card stat-approved">
+            <div class="stat-header">
+              <span class="stat-label">Approved</span>
+              <span class="stat-icon stat-icon-green" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke-linecap="round" />
+                  <path d="M22 4L12 14.01l-3-3" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </div>
+            <div id="stat-approved" class="stat-value">0</div>
+            <div class="stat-meta">Signed off for release</div>
+          </article>
+
+          <article class="stat-card stat-changes">
+            <div class="stat-header">
+              <span class="stat-label">Changes Requested</span>
+              <span class="stat-icon stat-icon-red" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                  <path d="M12 9v4M12 17h.01" stroke-linecap="round" />
+                </svg>
+              </span>
+            </div>
+            <div id="stat-changes" class="stat-value">0</div>
+            <div class="stat-meta">Requires developer updates</div>
+          </article>
+        </section>
+
+        <!-- DEVELOPER DASHBOARD VIEW -->
+        <section id="developer-view" class="dashboard-view">
+          <div class="developer-layout">
+            <!-- Submission Form Card -->
+            <section class="panel form-panel" aria-labelledby="submit-form-heading">
+              <div class="panel-header">
+                <div>
+                  <h2 id="submit-form-heading" class="panel-title">Submit Project Deliverable</h2>
+                  <p class="panel-subtitle">
+                    New submissions automatically receive <strong>Pending</strong> status.
+                  </p>
+                </div>
+              </div>
+
+              <form id="submission-form" class="submission-form" novalidate>
+                <div id="form-error-alert" class="alert alert-error hidden" role="alert"></div>
+
+                <div class="form-group">
+                  <label for="project-title" class="form-label">
+                    Project Title <span class="required-star">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="project-title"
+                    name="project_title"
+                    class="form-control"
+                    placeholder="e.g., Client Portal Authentication API"
+                    maxlength="120"
+                    required
+                  />
+                  <span id="error-project-title" class="field-error" aria-live="polite"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="github-url" class="form-label">
+                    GitHub Repository URL <span class="required-star">*</span>
+                  </label>
+                  <input
+                    type="url"
+                    id="github-url"
+                    name="github_url"
+                    class="form-control"
+                    placeholder="https://github.com/organization/repository"
+                    maxlength="300"
+                    required
+                  />
+                  <span class="field-hint">Must be a valid GitHub repository URL (https://github.com/owner/repo).</span>
+                  <span id="error-github-url" class="field-error" aria-live="polite"></span>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="project-summary" class="form-label">
+                      Project Description / Summary <span class="required-star">*</span>
+                    </label>
+                    <span id="summary-char-count" class="char-counter">0 / 1000</span>
+                  </div>
+                  <textarea
+                    id="project-summary"
+                    name="summary"
+                    class="form-control form-textarea"
+                    rows="4"
+                    placeholder="Summarize implemented features, test coverage, and what the reviewer should verify..."
+                    maxlength="1000"
+                    required
+                  ></textarea>
+                  <span id="error-summary" class="field-error" aria-live="polite"></span>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" id="submit-btn" class="btn btn-primary btn-full">
+                    <span class="btn-spinner hidden" id="submit-spinner" aria-hidden="true"></span>
+                    <span id="submit-btn-text">Submit Deliverable</span>
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            <!-- Developer Submissions List -->
+            <section class="panel list-panel" aria-labelledby="dev-list-heading">
+              <div class="panel-header panel-header-wrap">
+                <div>
+                  <h2 id="dev-list-heading" class="panel-title">Submitted Deliverables</h2>
+                  <p class="panel-subtitle">
+                    Monitor approval status and read reviewer feedback.
+                  </p>
+                </div>
+
+                <div class="toolbar-controls">
+                  <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8" />
+                      <path d="M21 21l-4.35-4.35" stroke-linecap="round" />
+                    </svg>
+                    <input
+                      type="search"
+                      id="dev-search-input"
+                      class="search-input"
+                      placeholder="Search deliverables..."
+                      aria-label="Search developer deliverables"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div class="filter-pills" id="dev-filter-pills" role="group" aria-label="Filter submissions by status">
+                <button type="button" class="filter-pill active" data-status="All">All</button>
+                <button type="button" class="filter-pill" data-status="Pending">Pending</button>
+                <button type="button" class="filter-pill" data-status="Approved">Approved</button>
+                <button type="button" class="filter-pill" data-status="Changes Requested">Changes Requested</button>
+              </div>
+
+              <div id="dev-loading" class="loading-state">
+                <div class="spinner-lg" aria-hidden="true"></div>
+                <p>Loading deliverables...</p>
+              </div>
+
+              <div id="dev-submissions-list" class="submissions-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- REVIEWER DASHBOARD VIEW -->
+        <section id="reviewer-view" class="dashboard-view hidden">
+          <section class="panel" aria-labelledby="rev-list-heading">
+            <div class="panel-header panel-header-wrap">
+              <div>
+                <h2 id="rev-list-heading" class="panel-title">Deliverable Review Queue</h2>
+                <p class="panel-subtitle">
+                  Inspect linked GitHub repositories, approve deliverables, or request changes with feedback.
+                </p>
+              </div>
+
+              <div class="toolbar-controls">
+                <div class="search-box">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="M21 21l-4.35-4.35" stroke-linecap="round" />
+                  </svg>
+                  <input
+                    type="search"
+                    id="rev-search-input"
+                    class="search-input"
+                    placeholder="Search review queue..."
+                    aria-label="Search review queue"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="filter-pills" id="rev-filter-pills" role="group" aria-label="Filter review queue by status">
+              <button type="button" class="filter-pill active" data-status="All">All</button>
+              <button type="button" class="filter-pill" data-status="Pending">Pending</button>
+              <button type="button" class="filter-pill" data-status="Approved">Approved</button>
+              <button type="button" class="filter-pill" data-status="Changes Requested">Changes Requested</button>
+            </div>
+
+            <div id="rev-loading" class="loading-state">
+              <div class="spinner-lg" aria-hidden="true"></div>
+              <p>Loading submissions for review...</p>
+            </div>
+
+            <div id="rev-submissions-list" class="review-grid"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

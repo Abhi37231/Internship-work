@@ -1,0 +1,22 @@
+{
+  "name": "client-deliverable-review-tracker",
+  "version": "1.0.0",
+  "description": "A full-stack Client Deliverable Review Tracker built with HTML, CSS, JavaScript, Node.js, Express.js, and SQLite.",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js"
+  },
+  "keywords": [
+    "deliverable-tracker",
+    "code-review",
+    "express",
+    "sqlite",
+    "nodejs"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "sqlite3": "^5.1.7"
+  }
+}
